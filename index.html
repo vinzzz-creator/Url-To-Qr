@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>URL to QR — Nexa API Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0C1220;--panel:#131B2E;--panel2:#1A2440;--line:#263250;--text:#EDF0F8;--muted:#A5B0CC;--faint:#8290B0;--accent:#3F5FFF;--accent-hi:#5873FF;--accent-text:#9DB0FF;--ok:#34D399;--warn:#FBBF24;--bad:#FB7185;--sig:var(--faint)}
+body[data-api=online]{--sig:var(--ok)}body[data-api=slow]{--sig:var(--warn)}body[data-api=down]{--sig:var(--bad)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:400 15px/1.55 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shell{max-width:1040px;margin:0 auto;padding:clamp(16px,3vw,32px);min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:42px;height:42px;border-radius:12px;background:var(--accent);display:grid;place-items:center;color:#fff}.mark .ico{width:22px;height:22px}
+h1{margin:0;font-size:clamp(20px,2.4vw,24px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);border-color:color-mix(in srgb,var(--sig) 45%,var(--line));font-size:13px;font-weight:600}
+.pill:hover{background:var(--panel2)}.pill .ms{padding-left:10px;border-left:1px solid var(--line);color:var(--muted);font-weight:500}
+.signal{position:relative;display:inline-block;width:10px;height:10px;flex:none}
+.signal i{position:absolute;inset:0;border-radius:50%;background:var(--sig);transition:background .2s}
+.signal::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid var(--sig);opacity:0}
+.signal.ping::after{animation:ripple 1.2s ease-out}.signal.lg{width:14px;height:14px}
+@keyframes ripple{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(3)}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;flex:1;align-items:start}
+.col{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.col{display:flex;flex-direction:column;gap:20px;min-width:0}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,24px);min-width:0}
+h2{margin:0;font-size:15px;font-weight:700}
+label{display:block;margin-bottom:8px;font-weight:600;font-size:14px}
+.wrap{position:relative}.lead{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
+input{width:100%;height:50px;padding:0 44px 0 42px;background:#0A1020;border:1px solid var(--line);border-radius:12px;font-size:15px}
+input::placeholder{color:var(--faint)}input:focus{outline:none;border-color:var(--accent-text);box-shadow:0 0 0 3px rgba(157,176,255,.2)}
+.clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;border-radius:8px;display:grid;place-items:center;color:var(--faint)}
+.clear:hover{color:var(--text);background:var(--panel2)}
+.err{margin:8px 0 0;color:var(--bad);font-size:13px}
+.presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 18px;font-size:13px;color:var(--muted)}
+.chip{padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:none;font-size:13px}.chip:hover{border-color:var(--accent-text);background:var(--panel2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:12px;border:1px solid transparent;font-weight:700;font-size:15px}
+.primary{width:100%;background:var(--accent);color:#fff}.primary:hover:not(:disabled){background:var(--accent-hi)}
+.light{background:var(--text);color:#0C1220}.light:hover:not(:disabled){background:#fff}
+.line{background:none;border-color:var(--line)}.line:hover:not(:disabled){background:var(--panel2)}
+.btn:disabled{cursor:not-allowed;opacity:.55}.light:disabled,.line:disabled{background:none;border-color:var(--line);color:var(--faint);opacity:1}
+.st-head{display:flex;align-items:center;gap:14px}.st-txt{flex:1;min-width:0}
+.st-txt h2{font-size:clamp(18px,2.2vw,22px);font-weight:800;letter-spacing:-.015em;line-height:1.25}
+.st-txt p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.quiet{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:none;font-size:13px;font-weight:600;color:var(--muted)}
+.quiet:hover{color:var(--text);background:var(--panel2)}.quiet.busy .ico{animation:spin .8s linear infinite}
+.bars{display:flex;align-items:flex-end;gap:3px;height:48px;margin-top:20px}
+.bars span{flex:1 1 0;min-width:2px;height:var(--h,16%);border-radius:2px;background:var(--c,#202B47)}
+.b-online{--c:var(--ok)}.b-slow{--c:var(--warn)}.b-down{--c:var(--bad)}.b-offline{--c:var(--faint)}
+.legend{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:12px;color:var(--faint)}
+.last{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.last h3{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0}
+.stats dt{font-size:12px;color:var(--faint)}.stats dd{margin:2px 0 0;font-size:16px;font-weight:700}
+.qr-head,.h-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.tag{padding:2px 10px;border-radius:999px;background:rgba(157,176,255,.14);color:var(--accent-text);font-size:12px;font-weight:600}
+.stage{aspect-ratio:1/1;width:100%;display:grid;place-items:center;padding:clamp(16px,4vw,28px);background:#fff;border-radius:12px;color:#1B2438;overflow:hidden}
+.state{display:grid;justify-items:center;text-align:center;gap:6px;max-width:240px}
+.state .d{font-size:13px;color:#566078}
+.sico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#EEF1F8;color:#3A4663;margin-bottom:6px}.sico .ico{width:26px;height:26px}
+.sico.bad{background:#FFE4E8;color:#C0213F}
+.spin{width:36px;height:36px;border-radius:50%;border:4px solid #DCE2F5;border-top-color:var(--accent);animation:spin .8s linear infinite;margin-bottom:6px}
+#qrImage{max-width:100%;max-height:100%;object-fit:contain;animation:fade .25s ease-out}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.acts .btn{height:44px;font-size:14px;padding:0 12px}
+.link{background:none;border:0;padding:4px 0;color:var(--muted);font-size:13px}.link:hover:not(:disabled){color:var(--bad)}.link:disabled{opacity:.5;cursor:default}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hist .empty{padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--faint);font-size:13px}
+.hi{display:flex;align-items:center;gap:12px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#0F1729}.hi:hover{border-color:var(--accent-text)}
+.hi button{flex:1;min-width:0;padding:10px 0;background:none;border:0;text-align:left;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hi time{font-size:12px;color:var(--faint)}
+.toasts{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 32px)}
+.toast{padding:10px 14px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--accent-text);font-size:13px;font-weight:500;animation:fade .2s ease-out}
+.toast.success{border-left-color:var(--ok)}.toast.error{border-left-color:var(--bad)}
+.foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:var(--faint);font-size:12px;text-align:center}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body data-api="checking">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-qr" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+<symbol id="i-re" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/></symbol>
+</defs></svg>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <span class="mark"><svg class="ico"><use href="#i-qr"/></svg></span>
+      <div><h1>URL to QR</h1><p>Ubah tautan menjadi kode QR dalam sekejap</p></div>
+    </div>
+    <button type="button" class="pill" id="pill" title="Klik untuk memeriksa ulang">
+      <span class="signal"><i></i></span><span id="pillLabel">Memeriksa API…</span><span class="ms" id="pillMs" hidden></span>
+    </button>
+  </header>
+
+  <main class="grid">
+    <div class="col">
+      <section class="panel o1">
+        <form id="form" novalidate>
+          <label for="urlInput">URL tujuan</label>
+          <div class="wrap">
+            <svg class="ico lead"><use href="#i-link"/></svg>
+            <input id="urlInput" type="url" inputmode="url" autocomplete="off" spellcheck="false" required placeholder="https://contoh.com/halaman" value="https://clooud.my.id/uploder/uploads/ISsVGW.jpg">
+            <button type="button" class="clear" id="clearBtn" aria-label="Hapus URL"><svg class="ico"><use href="#i-x"/></svg></button>
+          </div>
+          <p class="err" id="inputError" role="alert" hidden></p>
+          <div class="presets">
+            <span>Contoh cepat:</span>
+            <button type="button" class="chip" data-preset="https://clooud.my.id/uploder/uploads/ISsVGW.jpg">Gambar Clooud</button>
+            <button type="button" class="chip" data-preset="https://api.nexadev.my.id">Nexa API</button>
+            <button type="button" class="chip" data-preset="https://github.com">GitHub</button>
+          </div>
+          <button type="submit" class="btn primary" id="genBtn"><svg class="ico"><use href="#i-qr"/></svg><span id="genLabel">Buat kode QR</span></button>
+        </form>
+      </section>
+
+      <section class="panel o3" aria-labelledby="apiHeadline">
+        <div class="st-head">
+          <span class="signal lg"><i></i></span>
+          <div class="st-txt"><h2 id="apiHeadline" role="status">Memeriksa API…</h2><p id="apiSub">Menghubungi server Nexa…</p></div>
+          <button type="button" class="quiet" id="recheckBtn"><svg class="ico"><use href="#i-re"/></svg><span>Periksa ulang</span></button>
+        </div>
+        <div class="bars" id="bars" role="img" aria-label="Riwayat pemeriksaan API"></div>
+        <div class="legend"><span id="barsCaption"></span><span id="uptime">Uptime —</span></div>
+        <div class="last">
+          <h3>QR terakhir yang dibuat</h3>
+          <dl class="stats">
+            <div><dt>Format</dt><dd id="mFormat">—</dd></div>
+            <div><dt>Ukuran</dt><dd id="mSize">—</dd></div>
+            <div><dt>Waktu respons</dt><dd id="mTime">—</dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel o2">
+        <div class="qr-head"><h2>Pratinjau QR</h2><span class="tag" id="dimTag" hidden></span></div>
+        <div class="stage">
+          <div class="state" id="sEmpty"><div class="sico"><svg class="ico"><use href="#i-qr"/></svg></div><strong>Belum ada kode QR</strong><span class="d">Tempel URL, lalu tekan Buat kode QR.</span></div>
+          <div class="state" id="sLoad" hidden><div class="spin"></div><strong>Membuat kode QR…</strong><span class="d">Menunggu balasan dari server.</span></div>
+          <div class="state" id="sErr" hidden><div class="sico bad"><svg class="ico"><use href="#i-warn"/></svg></div><strong>Kode QR gagal dibuat</strong><span class="d" id="errMsg"></span></div>
+          <img id="qrImage" alt="Kode QR hasil" hidden>
+        </div>
+        <div class="acts">
+          <button type="button" class="btn light" id="dlBtn" disabled><svg class="ico"><use href="#i-dl"/></svg><span id="dlLabel">Unduh gambar</span></button>
+          <button type="button" class="btn line" id="openBtn" disabled><svg class="ico"><use href="#i-ext"/></svg><span>Buka di tab baru</span></button>
+        </div>
+      </section>
+
+      <section class="panel o4">
+        <div class="h-head"><h2>Riwayat</h2><button type="button" class="link" id="clearHist">Hapus semua</button></div>
+        <ul class="hist" id="hist"></ul>
+      </section>
+    </div>
+  </main>
+  <footer class="foot">Kode QR dibuat melalui Nexa.</footer>
+</div>
+
+<script>
+(() => {
+'use strict';
+const API_BASE = 'https://api.nexadev.my.id/tools/toqr?url=';
+const HEALTH_URL = API_BASE + encodeURIComponent('https://example.com');
+const HEALTH_EVERY = 15000, HEALTH_TIMEOUT = 8000, SLOW_MS = 1500, MAX_BARS = 30;
+const STORE = 'nexa_qr_history_v1', MAX_HIST = 5;
+const $ = (id) => document.getElementById(id);
+const urlInput = $('urlInput'), inputError = $('inputError'), genBtn = $('genBtn'), genLabel = $('genLabel');
+const qrImage = $('qrImage'), dimTag = $('dimTag'), dlBtn = $('dlBtn'), dlLabel = $('dlLabel'), openBtn = $('openBtn');
+const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+
+/* ---------- Toast ---------- */
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type; el.textContent = msg;
+  $('toasts').appendChild(el); setTimeout(() => el.remove(), 3200);
+}
+
+/* ---------- Status API real-time ---------- */
+const HEAD = { checking: 'Memeriksa API…', online: 'API aktif', slow: 'API aktif, tapi lambat', down: 'API tidak merespons', offline: 'Anda sedang offline' };
+const PILL = { checking: 'Memeriksa API…', online: 'API aktif', slow: 'API lambat', down: 'API tidak aktif', offline: 'Offline' };
+const BAR_LABEL = { online: 'Aktif', slow: 'Lambat', down: 'Tidak aktif', offline: 'Offline' };
+const health = { state: 'checking', ms: null, reason: null, last: null, samples: [], busy: false, timer: null };
+
+async function timedFetch(url, opts, ms) {
+  const ctrl = new AbortController(); let timedOut = false;
+  const id = setTimeout(() => { timedOut = true; ctrl.abort(); }, ms);
+  try { return await fetch(url, { ...opts, signal: ctrl.signal }); }
+  catch (e) { e.timedOut = timedOut; throw e; }
+  finally { clearTimeout(id); }
+}
+
+async function probe() {
+  if (!navigator.onLine) return { state: 'offline' };
+  const t0 = performance.now();
+  try {
+    const res = await timedFetch(HEALTH_URL, { cache: 'no-store' }, HEALTH_TIMEOUT);
+    const ms = Math.round(performance.now() - t0);
+    if (res.body) res.body.cancel().catch(() => {});
+    if (!res.ok) return { state: 'down', ms, reason: 'http' };
+    return { state: ms > SLOW_MS ? 'slow' : 'online', ms };
+  } catch (err) {
+    if (err.timedOut) return { state: 'down', reason: 'timeout' };
+    // Pembacaan respons mungkin diblokir CORS: cek apakah server terjangkau saja.
+    try {
+      const t1 = performance.now();
+      await timedFetch(HEALTH_URL, { mode: 'no-cors', cache: 'no-store' }, HEALTH_TIMEOUT);
+      const ms = Math.round(performance.now() - t1);
+      return { state: ms > SLOW_MS ? 'slow' : 'online', ms };
+    } catch { return { state: navigator.onLine ? 'down' : 'offline', reason: 'network' }; }
+  }
+}
+
+function record(r) {
+  Object.assign(health, { state: r.state, ms: r.ms ?? null, reason: r.reason || null, last: Date.now() });
+  health.samples.push({ state: r.state, ms: r.ms ?? null, t: health.last });
+  if (health.samples.length > MAX_BARS) health.samples.shift();
+  document.querySelectorAll('.signal').forEach((el) => { el.classList.remove('ping'); void el.offsetWidth; el.classList.add('ping'); });
+  renderHealth();
+}
+
+function rel() {
+  if (!health.last) return '';
+  const s = Math.floor((Date.now() - health.last) / 1000);
+  return s < 5 ? 'baru saja' : s < 60 ? s + ' detik lalu' : Math.floor(s / 60) + ' menit lalu';
+}
+
+function renderSub() {
+  const s = health.state; let t;
+  if (s === 'checking') t = 'Menghubungi server Nexa…';
+  else if (s === 'online') t = `Merespons dalam ${health.ms} ms. Diperiksa ${rel()}.`;
+  else if (s === 'slow') t = `Respons butuh ${health.ms} ms. Diperiksa ${rel()}.`;
+  else if (s === 'offline') t = 'Sambungkan ke internet. Pemeriksaan lanjut otomatis saat online.';
+  else t = (health.reason === 'timeout' ? `Tidak ada balasan dalam ${HEALTH_TIMEOUT / 1000} detik.` : 'Server tidak dapat dihubungi.') + ' Mencoba lagi otomatis.';
+  setText($('apiSub'), t);
+}
+
+function renderBars() {
+  const bars = $('bars'), pad = MAX_BARS - health.samples.length; bars.replaceChildren();
+  for (let i = 0; i < MAX_BARS; i++) {
+    const s = health.samples[i - pad], el = document.createElement('span');
+    if (s) {
+      const h = s.state === 'down' ? 100 : s.state === 'offline' ? 30 : Math.min(100, 22 + ((s.ms || 0) / 2000) * 78);
+      el.className = 'b-' + s.state; el.style.setProperty('--h', Math.round(h) + '%');
+      el.title = `${BAR_LABEL[s.state]}${s.ms != null ? ', ' + s.ms + ' ms' : ''} pukul ${new Date(s.t).toLocaleTimeString('id-ID')}`;
+    }
+    bars.appendChild(el);
+  }
+  const up = health.samples.filter((s) => s.state === 'online' || s.state === 'slow').length;
+  const total = up + health.samples.filter((s) => s.state === 'down').length;
+  const pct = total ? (up / total * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%' : '—';
+  setText($('uptime'), 'Uptime ' + pct);
+  setText($('barsCaption'), health.samples.length ? `${health.samples.length} pemeriksaan terakhir, otomatis tiap ${HEALTH_EVERY / 1000} detik` : 'Menunggu pemeriksaan pertama');
+  bars.setAttribute('aria-label', `Riwayat ${health.samples.length} pemeriksaan API. Uptime ${pct}.`);
+}
+
+function renderHealth() {
+  const s = health.state, showMs = (s === 'online' || s === 'slow') && health.ms != null;
+  document.body.dataset.api = s;
+  setText($('apiHeadline'), HEAD[s]); setText($('pillLabel'), PILL[s]);
+  $('pillMs').hidden = !showMs; if (showMs) setText($('pillMs'), health.ms + ' ms');
+  renderSub(); renderBars();
+}
+
+function scheduleNext() { clearTimeout(health.timer); if (!document.hidden) health.timer = setTimeout(runCheck, HEALTH_EVERY); }
+async function runCheck() {
+  if (health.busy) return;
+  health.busy = true; clearTimeout(health.timer); $('recheckBtn').classList.add('busy');
+  try { record(await probe()); }
+  finally { health.busy = false; $('recheckBtn').classList.remove('busy'); scheduleNext(); }
+}
+
+$('pill').addEventListener('click', runCheck);
+$('recheckBtn').addEventListener('click', runCheck);
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(health.timer); else runCheck(); });
+window.addEventListener('online', runCheck);
+window.addEventListener('offline', () => record({ state: 'offline' }));
+setInterval(() => { if (!document.hidden) renderSub(); }, 1000);
+
+/* ---------- Pembuat QR ---------- */
+let objectUrl = null, currentSrc = null, downloadName = 'qr-nexa.png', activeCtrl = null, reqId = 0;
+const isHttpUrl = (s) => { try { const u = new URL(s); return u.protocol === 'http:' || u.protocol === 'https:'; } catch { return false; } };
+const fmtBytes = (b) => b == null ? '—' : b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(2) + ' MB';
+const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
+
+function sniffType(buf) {
+  const b = new Uint8Array(buf.slice(0, 16));
+  if (b[0] === 0x89 && b[1] === 0x50) return 'image/png';
+  if (b[0] === 0xFF && b[1] === 0xD8) return 'image/jpeg';
+  if (b[0] === 0x47 && b[1] === 0x49) return 'image/gif';
+  if (b[0] === 0x52 && b[8] === 0x57) return 'image/webp';
+  return /<svg/i.test(new TextDecoder().decode(buf.slice(0, 300))) ? 'image/svg+xml' : null;
+}
+
+function pickImage(data) {
+  for (let c of [data && data.result, data && data.url, data && data.qr, data && data.image, data && data.data]) {
+    if (c && typeof c === 'object') c = c.url || c.image || c.qr || c.base64;
+    if (typeof c !== 'string') continue;
+    if (/^https?:\/\//i.test(c) || /^data:image\//i.test(c)) return c;
+    if (/^iVBOR/.test(c)) return 'data:image/png;base64,' + c;
+  }
+  return null;
+}
+
+function httpMessage(s) {
+  if (s === 400 || s === 422) return 'Server menolak URL ini. Periksa kembali alamatnya.';
+  if (s === 404) return 'Layanan QR tidak ditemukan (404).';
+  if (s === 429) return 'Terlalu banyak permintaan. Tunggu sebentar, lalu coba lagi.';
+  return s >= 500 ? `Server sedang bermasalah (status ${s}). Coba lagi sebentar lagi.` : `Server membalas dengan status ${s}.`;
+}
+
+async function fetchQr(endpoint, signal) {
+  let res;
+  try { res = await fetch(endpoint, { signal }); }
+  catch (e) { if (e.name === 'AbortError') throw e; throw Object.assign(new Error('network'), { kind: 'network' }); }
+  if (!res.ok) throw Object.assign(new Error(httpMessage(res.status)), { kind: 'http', status: res.status });
+  const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (type.includes('json')) {
+    let data; try { data = await res.json(); } catch { throw Object.assign(new Error('Balasan server bukan JSON yang valid.'), { kind: 'format' }); }
+    const src = pickImage(data);
+    if (!src) throw Object.assign(new Error((data && (data.message || data.error)) || 'Balasan server tidak berisi gambar QR.'), { kind: 'format' });
+    return { src, mime: (src.match(/^data:(image\/[\w+.-]+)/) || [])[1] || null, size: new TextEncoder().encode(JSON.stringify(data)).length };
+  }
+  const buf = await res.arrayBuffer();
+  if (!buf.byteLength) throw Object.assign(new Error('Server mengirim data kosong.'), { kind: 'format' });
+  const mime = type.startsWith('image/') ? type : sniffType(buf);
+  if (!mime) throw Object.assign(new Error('Balasan server bukan gambar QR yang valid.'), { kind: 'format' });
+  return { blob: new Blob([buf], { type: mime }), mime, size: buf.byteLength };
+}
+
+function showImage(src) {
+  return new Promise((ok, fail) => {
+    qrImage.onload = ok;
+    qrImage.onerror = () => fail(Object.assign(new Error('Gambar QR tidak dapat ditampilkan.'), { kind: 'image' }));
+    qrImage.src = src;
+  });
+}
+
+function setView(v, msg) {
+  $('sEmpty').hidden = v !== 'empty'; $('sLoad').hidden = v !== 'load'; $('sErr').hidden = v !== 'err'; qrImage.hidden = v !== 'ok';
+  if (v === 'err') $('errMsg').textContent = msg;
+}
+function setBusy(b) {
+  genBtn.disabled = b; setText(genLabel, b ? 'Memproses…' : 'Buat kode QR');
+  if (b) { dlBtn.disabled = true; openBtn.disabled = true; }
+}
+function setMeta(f, s, t) { $('mFormat').textContent = f; $('mSize').textContent = s; $('mTime').textContent = t; }
+
+async function generateQR(raw) {
+  const target = raw.trim();
+  if (!isHttpUrl(target)) {
+    inputError.textContent = 'Masukkan URL lengkap yang diawali http:// atau https://';
+    inputError.hidden = false; urlInput.focus(); return;
+  }
+  inputError.hidden = true;
+  if (activeCtrl) activeCtrl.abort();
+  const ctrl = new AbortController(); activeCtrl = ctrl;
+  const id = ++reqId, endpoint = API_BASE + encodeURIComponent(target), t0 = performance.now();
+  setBusy(true); setView('load'); dimTag.hidden = true; setMeta('—', '—', '—');
+
+  try {
+    let r;
+    try { r = await fetchQr(endpoint, ctrl.signal); }
+    catch (e) {
+      if (e.kind !== 'network') throw e;
+      r = { src: endpoint, mime: null, size: null, remote: true }; // fallback: tampilkan langsung lewat <img>
+    }
+    const src = r.blob ? URL.createObjectURL(r.blob) : r.src;
+    try { await showImage(src); }
+    catch (e) { if (r.blob) URL.revokeObjectURL(src); throw r.remote ? Object.assign(new Error('network'), { kind: 'network' }) : e; }
+    if (id !== reqId) { if (r.blob) URL.revokeObjectURL(src); return; }
+
+    const ms = Math.round(performance.now() - t0);
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = r.blob ? src : null; currentSrc = src;
+    const ext = EXT[r.mime] || 'png';
+    downloadName = `qr-nexa-${Date.now()}.${ext}`; setText(dlLabel, r.mime ? 'Unduh ' + ext.toUpperCase() : 'Unduh gambar');
+    if (qrImage.naturalWidth) { dimTag.textContent = `${qrImage.naturalWidth} × ${qrImage.naturalHeight} px`; dimTag.hidden = false; }
+    setView('ok'); setMeta(r.mime ? ext.toUpperCase() : 'Gambar', fmtBytes(r.size), ms + ' ms');
+    dlBtn.disabled = false; openBtn.disabled = false;
+    addHistory(target); toast('Kode QR siap.', 'success');
+    record({ state: ms > SLOW_MS ? 'slow' : 'online', ms });
+  } catch (err) {
+    if (err.name === 'AbortError' || id !== reqId) return;
+    const msg = err.kind === 'network' ? 'Tidak dapat terhubung ke server QR. Periksa koneksi internet, lalu coba lagi.' : err.message;
+    setView('err', msg); setMeta('—', '—', Math.round(performance.now() - t0) + ' ms');
+    toast('Kode QR gagal dibuat.', 'error');
+    if (err.kind === 'network' || err.kind === 'image' || err.status >= 500) runCheck();
+  } finally {
+    if (id === reqId) setBusy(false);
+  }
+}
+
+async function download() {
+  if (!currentSrc) return;
+  const save = (href) => { const a = document.createElement('a'); a.href = href; a.download = downloadName; document.body.appendChild(a); a.click(); a.remove(); };
+  if (objectUrl || currentSrc.startsWith('data:')) { save(currentSrc); toast('QR diunduh.', 'success'); return; }
+  try {
+    const res = await fetch(currentSrc); if (!res.ok) throw 0;
+    const u = URL.createObjectURL(await res.blob()); save(u); setTimeout(() => URL.revokeObjectURL(u), 10000); toast('QR diunduh.', 'success');
+  } catch {
+    window.open(currentSrc, '_blank', 'noopener,noreferrer');
+    toast('Peramban memblokir unduhan langsung. Gambar dibuka di tab baru, simpan dari sana.');
+  }
+}
+
+/* ---------- Riwayat ---------- */
+function loadHist() {
+  try { const a = JSON.parse(localStorage.getItem(STORE) || '[]'); return Array.isArray(a) ? a.filter((i) => i && typeof i.url === 'string').slice(0, MAX_HIST) : []; }
+  catch { return []; }
+}
+let history = loadHist();
+const saveHist = () => { try { localStorage.setItem(STORE, JSON.stringify(history)); } catch {} };
+function addHistory(url) {
+  history = [{ url, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) }, ...history.filter((i) => i.url !== url)].slice(0, MAX_HIST);
+  saveHist(); renderHist();
+}
+function renderHist() {
+  const ul = $('hist'); ul.replaceChildren(); $('clearHist').disabled = !history.length;
+  if (!history.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'Belum ada riwayat. Kode QR yang berhasil dibuat muncul di sini.'; ul.appendChild(li); return; }
+  history.forEach((it) => {
+    const li = document.createElement('li'), b = document.createElement('button'), t = document.createElement('time');
+    li.className = 'hi'; b.type = 'button'; b.textContent = it.url; b.title = it.url; t.textContent = it.time || '';
+    b.addEventListener('click', () => { urlInput.value = it.url; generateQR(it.url); });
+    li.append(b, t); ul.appendChild(li);
+  });
+}
+
+/* ---------- Event ---------- */
+urlInput.addEventListener('input', () => { inputError.hidden = true; });
+$('clearBtn').addEventListener('click', () => { urlInput.value = ''; inputError.hidden = true; urlInput.focus(); });
+document.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => { urlInput.value = b.dataset.preset; generateQR(b.dataset.preset); }));
+$('form').addEventListener('submit', (e) => { e.preventDefault(); generateQR(urlInput.value); });
+dlBtn.addEventListener('click', download);
+openBtn.addEventListener('click', () => { if (currentSrc) window.open(currentSrc, '_blank', 'noopener,noreferrer'); });
+$('clearHist').addEventListener('click', () => { history = []; saveHist(); renderHist(); toast('Riwayat dihapus.'); });
+
+renderHist(); renderHealth(); runCheck();
+})();
+</script>
+</body>
+</html>
